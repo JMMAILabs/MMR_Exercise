@@ -1,0 +1,40 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# -ra prints a summary of tests that failed or were skipped
+# --strict-markers makes Pytest fail if a test uses an undeclared marker. This helps catch typos in test labels
+addopts = ["-ra", "--strict-markers"]
+
+[tool.coverage.run]
+# measures decision paths too
+branch = true
+# measure branch coverage in the analytics layer because it contains the business rules and edge cases
+source = ["analytics"]
+
+[tool.coverage.report]
+# lists lines or branches that the tests did not cover
+show_missing = true
+fail_under = 90
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# rules for syntax and style errors, unused names, and import ordering
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["app.py", "analytics.py"]
+# checks function bodies even when a function lacks annotations
+check_untyped_defs = true
+# requires type annotations on functions
+disallow_untyped_defs = true
+# prevents checks from stopping when an external package lacks type information
+ignore_missing_imports = true
+# warns if a Mypy setting has no effect
+warn_unused_configs = true
+
+[tool.mutmut]
+source_paths = ["analytics.py"]
+pytest_add_cli_args_test_selection = ["tests/test_analytics.py"]
