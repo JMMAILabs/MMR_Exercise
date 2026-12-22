@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    # The CI matrix and app support Python 3.10; these releases require Python 3.11+.
+    ignore:
+      - dependency-name: pandas
+        versions: [">=3.0.0"]
+      - dependency-name: streamlit
+        versions: [">=1.66.0"]
+      - dependency-name: scipy
+        versions: [">=1.16.0"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
