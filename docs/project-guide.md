@@ -28,21 +28,22 @@ The dashboard uses a small set of Python tools, each for a specific part of the 
 
 ## Tests and quality checks
 
-On Windows, run the full pre-PR check from PowerShell at the project root. The script uses `.venv` when it exists and otherwise uses the active `python` command:
+On Windows, run the full pre-PR check from PowerShell at the project root. These commands use the Python executable inside `.venv` directly, so you do not need to activate the environment:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt -r requirements-dev.txt
-.\scripts\check.ps1
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff check app.py analytics.py tests
+.\.venv\Scripts\python.exe -m mypy app.py analytics.py
+.\.venv\Scripts\python.exe -m pytest --cov=analytics --cov-branch --cov-report=term-missing --cov-fail-under=90
 ```
 
-The script runs Ruff, Mypy, and pytest with branch coverage. The PowerShell script gives Windows users one command, and the equivalent commands for macOS/Linux are:
+The equivalent commands for macOS/Linux, also run from the project root, are:
 
 ```bash
-python -m pip install -r requirements.txt -r requirements-dev.txt
-ruff check app.py analytics.py tests
-mypy app.py analytics.py
-python -m pytest --cov=analytics --cov-branch --cov-report=term-missing --cov-fail-under=90
+.venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
+.venv/bin/python -m ruff check app.py analytics.py tests
+.venv/bin/python -m mypy app.py analytics.py
+.venv/bin/python -m pytest --cov=analytics --cov-branch --cov-report=term-missing --cov-fail-under=90
 ```
 
 The test suite checks all **5,400** combinations of product selection and integer score ranges in the pure filter function. Separate tests cover metric boundaries, denominators, paired respondent matching, and the no-results and significant-results paths. Streamlit's `AppTest` exercises representative widget changes and confirms the four cards handle an empty product selection without raising an exception.
@@ -57,14 +58,13 @@ Mutmut needs Linux `fork` support. On Windows, run it in WSL. From a WSL shell i
 
 ```bash
 python3 -m venv .venv-mutation
-source .venv-mutation/bin/activate
-python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-mutation.txt
-mutmut run
-mutmut results
-mutmut browse
+.venv-mutation/bin/python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-mutation.txt
+.venv-mutation/bin/mutmut run
+.venv-mutation/bin/mutmut results
+.venv-mutation/bin/mutmut browse
 ```
 
-`mutmut browse` opens an interactive terminal view of the mutants. To inspect one diff directly, use `mutmut show <mutant-id>`. For best performance, keep the working copy in WSL's Linux filesystem. Mutmut stores its results locally so a run can be resumed and reviewed; surviving mutants should be triaged rather than treated automatically as defects, since some changes may be behaviorally equivalent.
+`.venv-mutation/bin/mutmut browse` opens an interactive terminal view of the mutants. To inspect one diff directly, use `.venv-mutation/bin/mutmut show <mutant-id>`. For best performance, keep the working copy in WSL's Linux filesystem. Mutmut stores its results locally so a run can be resumed and reviewed; surviving mutants should be triaged rather than treated automatically as defects, since some changes may be behaviorally equivalent.
 
 The latest local run and the review of each surviving mutant are documented in [Mutation Testing: Surviving Mutants](mutation-survivors.md).
 
